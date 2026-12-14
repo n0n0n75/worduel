@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>WORD DUEL — iPhoneスコアアタック</title>
+  <title>WORD DUEL — スコアアタック完全版</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -18,6 +18,8 @@
       --amber: #f59e0b;
       --amber-ink: #241500;
       --danger: #ef4444;
+      --success: #22c55e;
+      --purple: #a855f7;
       --radius: 14px;
     }
 
@@ -28,7 +30,7 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
       background: radial-gradient(circle at top, #16223c 0%, var(--bg) 65%);
       color: var(--text);
       line-height: 1.5;
@@ -37,7 +39,7 @@
     }
 
     .app {
-      max-width: 520px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 10px 12px 28px;
     }
@@ -48,10 +50,11 @@
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
-    h1 { font-size: 1.15rem; margin: 0 0 2px; }
-    h2 { font-size: 1.05rem; margin: 0 0 8px; }
+    h1 { font-size: 1.18rem; margin: 0 0 2px; }
+    h2 { font-size: 1.06rem; margin: 0 0 8px; }
     h3 { font-size: 0.92rem; margin: 10px 0 6px; color: var(--muted); }
 
     .muted {
@@ -68,6 +71,7 @@
 
     .between {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       justify-content: space-between;
       align-items: center;
@@ -86,37 +90,14 @@
       touch-action: manipulation;
     }
 
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.warn { background: var(--amber); color: var(--amber-ink); }
+    button.danger { background: var(--danger); color: #fff; }
+    .full-btn { width: 100%; }
 
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    button.secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    button.warn {
-      background: var(--amber);
-      color: var(--amber-ink);
-    }
-
-    button.danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .full-btn {
-      width: 100%;
-    }
-
-    input[type="text"],
-    input[type="password"] {
+    input[type="text"], input[type="password"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -145,10 +126,9 @@
       font-weight: 700;
     }
 
-    .badge.highlight {
-      border-color: var(--amber);
-      color: var(--amber);
-    }
+    .badge.highlight { border-color: var(--amber); color: var(--amber); }
+    .badge.combo { border-color: var(--success); color: var(--success); }
+    .badge.title-badge { border-color: var(--purple); color: #d8b4fe; font-size: 0.85rem; }
 
     .draft-stack {
       display: flex;
@@ -181,6 +161,7 @@
       min-height: 54px;
     }
 
+    button.word-tile:hover:not(:disabled),
     button.word-tile:active:not(:disabled) {
       border-color: var(--primary);
       background: var(--surface-2);
@@ -213,7 +194,7 @@
     }
 
     .topic-text {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 800;
     }
 
@@ -225,23 +206,29 @@
       margin-bottom: 10px;
     }
 
-    .table-wrap {
-      overflow-x: auto;
+    .combo-banner {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--success);
+      color: #86efac;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
 
+    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.84rem;
     }
-
     th, td {
       padding: 8px 6px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
     }
-
     th { color: var(--muted); }
     .hidden { display: none; }
   </style>
@@ -251,7 +238,7 @@
     <header class="card between">
       <div>
         <h1>WORD DUEL</h1>
-        <div class="muted">400語・3択×5回ドラフト・共有ランキング</div>
+        <div class="muted">全12,000通り事前評価・コンボ＆称号・60種講評</div>
       </div>
       <div class="row">
         <button class="secondary" onclick="navigate('title')">ホーム</button>
@@ -259,9 +246,12 @@
       </div>
     </header>
 
+    <!-- タイトル画面 -->
     <section id="view-title" class="card">
       <h2>スコアアタック開始</h2>
-      <p class="muted">3択を5回選んで5枚デッキを作り、全5ラウンドでお題に合うカードを出そう（R1〜2: ×1.0 / R3: ×1.2 / R4: ×1.5 / R5: ×2.0）。</p>
+      <p class="muted">
+        全30題×400語（12,000通り）の文脈・意外性評価に対応。75点以上の連続でコンボボーナス、結果に応じて称号を獲得できます。
+      </p>
 
       <div class="field-group">
         <label for="input-name" class="muted">プレイヤー名（最大16文字）</label>
@@ -269,7 +259,7 @@
       </div>
 
       <div class="field-group">
-        <label for="input-api-key" class="muted">Gemini APIキー（任意・未入力は事前ルール辛口判定）</label>
+        <label for="input-api-key" class="muted">Gemini APIキー（任意・未入力は12,000通り事前評価エンジン）</label>
         <input type="password" id="input-api-key" autocomplete="off" placeholder="AIza...（任意）" />
       </div>
 
@@ -284,6 +274,7 @@
       <div id="learning-summary" class="muted"></div>
     </section>
 
+    <!-- ドラフト画面 -->
     <section id="view-draft" class="card hidden">
       <div class="between">
         <h2 id="draft-round-title">ドラフト 1 / 5</h2>
@@ -300,11 +291,13 @@
       <div id="draft-deck-list" class="hand-grid"></div>
     </section>
 
+    <!-- バトル画面 -->
     <section id="view-battle" class="card hidden">
       <div class="between">
         <div class="row">
           <span class="badge highlight" id="battle-round-badge">R1/5 ×1.0</span>
           <span class="badge" id="battle-synergy-badge">C +0</span>
+          <span class="badge combo" id="battle-combo-badge">0コンボ</span>
           <span class="badge" id="battle-objection-badge">異議1</span>
         </div>
         <span class="badge highlight" id="battle-score-badge">0.0 pt</span>
@@ -322,6 +315,7 @@
 
       <div id="battle-judge-wrap" class="hidden">
         <div class="judge-box">
+          <div id="judge-combo-banner" class="combo-banner hidden"></div>
           <div id="judge-score-line" style="font-weight: 800; margin-bottom: 6px;"></div>
           <p id="judge-comment-line" style="margin: 0 0 10px; font-size: 0.92rem;"></p>
           <button class="danger full-btn" id="btn-objection" onclick="handleObjection()">😤 納得いかない！（再審・学習）</button>
@@ -330,9 +324,13 @@
       </div>
     </section>
 
+    <!-- リザルト画面 -->
     <section id="view-result" class="card hidden">
       <h2>スコアアタック結果</h2>
-      <div id="result-total" style="font-size: 1.25rem; font-weight: 800; margin: 6px 0;"></div>
+      <div style="margin: 6px 0;">
+        <span class="badge title-badge" id="result-title-badge">称号：言葉の旅人</span>
+      </div>
+      <div id="result-total" style="font-size: 1.28rem; font-weight: 800; margin: 6px 0;"></div>
       <div id="result-detail" class="muted" style="margin-bottom: 10px;"></div>
 
       <h3>ラウンド履歴</h3>
@@ -358,6 +356,7 @@
       <div id="submit-feedback" class="muted" style="margin-top: 8px;"></div>
     </section>
 
+    <!-- 共有ランキング画面 -->
     <section id="view-ranking" class="card hidden">
       <div class="between">
         <h2>共有ランキング</h2>
@@ -369,7 +368,7 @@
           <thead>
             <tr>
               <th>順位</th>
-              <th>名前</th>
+              <th>名前 / 称号</th>
               <th>スコア</th>
               <th>シナジー</th>
               <th>日時</th>
@@ -384,11 +383,13 @@
   <script>
     const SHARED_RANKING_ENDPOINT = "";
     const STORAGE_KEYS = {
-      learning: "word_duel_iphone_learning_v1",
-      localRanking: "word_duel_iphone_ranking_v1"
+      learning: "word_duel_v3_learning",
+      localRanking: "word_duel_v3_ranking"
     };
     const ROUND_MULTIPLIERS = [1.0, 1.0, 1.2, 1.5, 2.0];
+    const COMBO_BONUSES = [0, 0, 10, 20, 35, 50]; // 2連続〜5連続75点以上で加算
 
+    // 全8カテゴリ × 各50語 ＝ 計400語
     const WORD_BANK = {
       "ネット・心理": [
         "冷笑","論破","マウント","レスバ","正論","既読無視","黒歴史","承認欲求","エゴサ","ブロック",
@@ -448,27 +449,241 @@
       ]
     };
 
+    // 全30問のお題（文脈フィット軸 fits と 意外性ギャップ軸 surprise を定義）
     const TOPICS = [
-      { text: "最近母親が始めたものは？", tags: ["日常・昭和の茶の間", "ネット・心理", "カオス・シュール"] },
-      { text: "面接官が思わず採用を見送った、志望動機の決め手は？", tags: ["ビジネス・意識高い系", "現実・お金", "ネット・心理"] },
-      { text: "勇者が魔王城の扉を開けた瞬間に起きた異変とは？", tags: ["ファンタジー・厨二病", "カオス・シュール", "現実・お金"] },
-      { text: "会社の会議室が凍りついた、部長の一言は？", tags: ["ビジネス・意識高い系", "現実・お金"] },
-      { text: "夏休みの最終日、机の上に残されていた謎の物体は？", tags: ["学校・青春", "カオス・シュール", "肉体・本能"] },
-      { text: "AIが人類に反旗を翻した、最初の理由は？", tags: ["カオス・シュール", "ネット・心理", "ビジネス・意識高い系"] },
-      { text: "深夜2時のコンビニで目撃された、ありえない光景とは？", tags: ["肉体・本能", "カオス・シュール", "現実・お金"] },
-      { text: "引越し作業中に押し入れの奥から出てきたものは？", tags: ["日常・昭和の茶の間", "学校・青春", "ファンタジー・厨二病"] },
-      { text: "結婚式の新郎スピーチで会場がざわついた理由は？", tags: ["現実・お金", "ネット・心理", "日常・昭和の茶の間"] },
-      { text: "健康診断の結果を見て医者が二度見した数値・所見は？", tags: ["肉体・本能", "カオス・シュール"] },
-      { text: "クラスの席替えで一番くじ運が悪かった人が引いた席は？", tags: ["学校・青春", "ファンタジー・厨二病"] },
-      { text: "タイムマシンで10年後の自分に会いに行って言われた一言は？", tags: ["カオス・シュール", "現実・お金", "肉体・本能"] },
-      { text: "商店街の福引きで1等よりもざわついた景品とは？", tags: ["日常・昭和の茶の間", "現実・お金", "カオス・シュール"] },
-      { text: "ラスボスが第2形態に変身したとき、急に弱気になった理由は？", tags: ["ファンタジー・厨二病", "肉体・本能", "現実・お金"] },
-      { text: "SNSのプロフィール欄に書かれていたら少し警戒する一文は？", tags: ["ネット・心理", "ビジネス・意識高い系"] }
+      { id: 0,  text: "最近母親が始めたものは？", fits: ["日常・昭和の茶の間", "ネット・心理", "肉体・本能"], surprise: ["ビジネス・意識高い系", "ファンタジー・厨二病", "現実・お金"] },
+      { id: 1,  text: "面接官が思わず採用を見送った、志望動機の決め手は？", fits: ["ビジネス・意識高い系", "現実・お金", "ネット・心理"], surprise: ["ファンタジー・厨二病", "日常・昭和の茶の間", "肉体・本能"] },
+      { id: 2,  text: "勇者が魔王城の扉を開けた瞬間に起きた異変とは？", fits: ["ファンタジー・厨二病", "カオス・シュール"], surprise: ["現実・お金", "日常・昭和の茶の間", "ビジネス・意識高い系"] },
+      { id: 3,  text: "会社の会議室が凍りついた、部長の一言は？", fits: ["ビジネス・意識高い系", "現実・お金", "ネット・心理"], surprise: ["ファンタジー・厨二病", "学校・青春", "肉体・本能"] },
+      { id: 4,  text: "夏休みの最終日、机の上に残されていた謎の物体は？", fits: ["学校・青春", "日常・昭和の茶の間", "カオス・シュール"], surprise: ["現実・お金", "ファンタジー・厨二病", "ビジネス・意識高い系"] },
+      { id: 5,  text: "AIが人類に反旗を翻した、最初の理由は？", fits: ["ネット・心理", "カオス・シュール", "ビジネス・意識高い系"], surprise: ["日常・昭和の茶の間", "肉体・本能", "学校・青春"] },
+      { id: 6,  text: "深夜2時のコンビニで目撃された、ありえない光景とは？", fits: ["肉体・本能", "カオス・シュール", "ネット・心理"], surprise: ["ファンタジー・厨二病", "ビジネス・意識高い系", "日常・昭和の茶の間"] },
+      { id: 7,  text: "引越し作業中に押し入れの奥から出てきたものは？", fits: ["日常・昭和の茶の間", "学校・青春", "現実・お金"], surprise: ["ファンタジー・厨二病", "カオス・シュール", "ビジネス・意識高い系"] },
+      { id: 8,  text: "結婚式の新郎スピーチで会場がざわついた理由は？", fits: ["現実・お金", "ネット・心理", "日常・昭和の茶の間"], surprise: ["ファンタジー・厨二病", "肉体・本能", "カオス・シュール"] },
+      { id: 9,  text: "健康診断の結果を見て医者が二度見した所見は？", fits: ["肉体・本能", "カオス・シュール"], surprise: ["ファンタジー・厨二病", "ネット・心理", "現実・お金"] },
+      { id: 10, text: "クラスの席替えで一番くじ運が悪かった人が引いた席は？", fits: ["学校・青春", "日常・昭和の茶の間"], surprise: ["ファンタジー・厨二病", "現実・お金", "カオス・シュール"] },
+      { id: 11, text: "10年後の自分に会いに行って言われた一言は？", fits: ["現実・お金", "ネット・心理", "カオス・シュール"], surprise: ["肉体・本能", "日常・昭和の茶の間", "ファンタジー・厨二病"] },
+      { id: 12, text: "商店街の福引きで1等よりもざわついた景品とは？", fits: ["日常・昭和の茶の間", "現実・お金", "カオス・シュール"], surprise: ["ファンタジー・厨二病", "ビジネス・意識高い系", "ネット・心理"] },
+      { id: 13, text: "ラスボスが第2形態に変身したとき、急に弱気になった理由は？", fits: ["ファンタジー・厨二病", "肉体・本能"], surprise: ["現実・お金", "日常・昭和の茶の間", "ビジネス・意識高い系"] },
+      { id: 14, text: "SNSのプロフィール欄に書かれていたら警戒する一文は？", fits: ["ネット・心理", "ビジネス・意識高い系", "現実・お金"], surprise: ["日常・昭和の茶の間", "ファンタジー・厨二病", "肉体・本能"] },
+      { id: 15, text: "コンビニのレジ前で客が急に固まった理由は？", fits: ["現実・お金", "ネット・心理", "肉体・本能"], surprise: ["ファンタジー・厨二病", "カオス・シュール", "学校・青春"] },
+      { id: 16, text: "病院の待合室で聞こえてきた、ちょっと不安になるアナウンスは？", fits: ["肉体・本能", "カオス・シュール", "ビジネス・意識高い系"], surprise: ["ファンタジー・厨二病", "学校・青春", "現実・お金"] },
+      { id: 17, text: "前の住人が部屋に残していった、意味深な「置き土産」とは？", fits: ["日常・昭和の茶の間", "カオス・シュール", "現実・お金"], surprise: ["ファンタジー・厨二病", "ネット・心理", "学校・青春"] },
+      { id: 18, text: "文化祭の出し物が、当日になって急遽変更された理由は？", fits: ["学校・青春", "ビジネス・意識高い系", "現実・お金"], surprise: ["ファンタジー・厨二病", "肉体・本能", "カオス・シュール"] },
+      { id: 19, text: "転職面接の最後に「何か質問は？」と聞かれて放った一言は？", fits: ["ビジネス・意識高い系", "現実・お金", "ネット・心理"], surprise: ["日常・昭和の茶の間", "ファンタジー・厨二病", "肉体・本能"] },
+      { id: 20, text: "深夜3時に目が覚めたとき、枕元に置かれていたものは？", fits: ["日常・昭和の茶の間", "カオス・シュール", "ファンタジー・厨二病"], surprise: ["現実・お金", "ビジネス・意識高い系", "学校・青春"] },
+      { id: 21, text: "神社のおみくじで「大吉」よりもある意味すごい結果とは？", fits: ["カオス・シュール", "ファンタジー・厨二病", "日常・昭和の茶の間"], surprise: ["現実・お金", "ネット・心理", "ビジネス・意識高い系"] },
+      { id: 22, text: "宇宙人が地球侵略をいったん保留にした理由は？", fits: ["カオス・シュール", "日常・昭和の茶の間", "現実・お金"], surprise: ["肉体・本能", "学校・青春", "ネット・心理"] },
+      { id: 23, text: "家族旅行の車内がしんと静まり返った、父のひと言は？", fits: ["日常・昭和の茶の間", "現実・お金", "ネット・心理"], surprise: ["ファンタジー・厨二病", "ビジネス・意識高い系", "カオス・シュール"] },
+      { id: 24, text: "部屋の掃除中に見つけた、10年前の自分からのメッセージとは？", fits: ["学校・青春", "ネット・心理", "日常・昭和の茶の間"], surprise: ["現実・お金", "ファンタジー・厨二病", "肉体・本能"] },
+      { id: 25, text: "ラーメン屋の店主が湯切りを止めてまで伝えたかったことは？", fits: ["肉体・本能", "日常・昭和の茶の間", "カオス・シュール"], surprise: ["ビジネス・意識高い系", "ファンタジー・厨二病", "現実・お金"] },
+      { id: 26, text: "卒業式の来賓祝辞が、予定より30分も延びた理由は？", fits: ["学校・青春", "ビジネス・意識高い系", "ネット・心理"], surprise: ["ファンタジー・厨二病", "肉体・本能", "カオス・シュール"] },
+      { id: 27, text: "初デートで店に入った瞬間、雲行きが怪しくなった原因は？", fits: ["ネット・心理", "現実・お金", "肉体・本能"], surprise: ["日常・昭和の茶の間", "ファンタジー・厨二病", "カオス・シュール"] },
+      { id: 28, text: "魔王が勇者一行に「それだけは勘弁してくれ」と頼んだ理由は？", fits: ["ファンタジー・厨二病", "現実・お金", "日常・昭和の茶の間"], surprise: ["ビジネス・意識高い系", "肉体・本能", "ネット・心理"] },
+      { id: 29, text: "未来から来たロボットが、最初に行った意外な行動とは？", fits: ["カオス・シュール", "日常・昭和の茶の間", "肉体・本能"], surprise: ["現実・お金", "学校・青春", "ネット・心理"] }
     ];
 
-    const FLAT_WORDS = Object.entries(WORD_BANK).flatMap(([category, words]) =>
-      words.map((word) => ({ category, word }))
+    // 素点5点刻み（20段階）× 3種類 ＝ 計60パターンの審査員コメント
+    const COMMENTS_60 = [
+      // 0: 0〜4点
+      [
+        "お題と単語が別の宇宙に存在している。「{W}」では文脈が一切繋がらない。",
+        "「{T}」に対して「{W}」は意味の回路が完全に断線している。審査不能レベル。",
+        "さすがに無理がある。「{W}」をどう解釈してもお題の答えとして成立していない。"
+      ],
+      // 1: 5〜9点
+      [
+        "単語単体は強いが、「{T}」の答えとしては噛み合いが絶望的に薄い。",
+        "「{W}」を出した意図が審査員席まで届かない。文脈の橋渡しが欠けている。",
+        "苦し紛れの一手に見える。「{W}」ではお題の質問に答えたことになっていない。"
+      ],
+      // 2: 10〜14点
+      [
+        "無理やり当てはめようとした痕跡はあるが、「{W}」では意味が通りにくい。",
+        "「{T}」の場面に「{W}」を置いても、状況がまったく頭に入ってこない。",
+        "距離が遠すぎる組み合わせだ。もう少しお題の情景に寄り添う単語が欲しい。"
+      ],
+      // 3: 15〜19点
+      [
+        "連想ゲームとしても飛躍しすぎている。「{W}」の良さが完全に消えてしまった。",
+        "お題の核心から大きく外れている。「{W}」では苦笑いすら起きにくい。",
+        "言葉のパワーに頼りすぎた印象。このお題では「{W}」が浮いてしまっている。"
+      ],
+      // 4: 20〜24点
+      [
+        "言いたいことは1ミリだけ分かるが、大喜利の回答としてはまだ言葉足らず。",
+        "「{W}」という選択は悪くないが、「{T}」と並べるとピンと来ない。",
+        "もう少し文脈が繋がる単語なら跳ねたはず。「{W}」では惜しくも不発。"
+      ],
+      // 5: 25〜29点
+      [
+        "状況はかろうじて想像できるが、オチとしての納得感がまだ足りない。",
+        "「{T}」に「{W}」は少し強引。審査員の首が斜め45度に傾いている。",
+        "もうひとひねり欲しいところ。「{W}」単体ではお題の枠に収まりきらない。"
+      ],
+      // 6: 30〜34点
+      [
+        "意味はギリギリ通じるが、予想の範囲を出ない無難すぎる着地になった。",
+        "「{W}」の持つ毒や面白さが、このお題では半分くらいしか活きていない。",
+        "悪くはないが印象に残りづらい。もう一歩踏み込んだ意外性が欲しい。"
+      ],
+      // 7: 35〜39点
+      [
+        "情景は浮かぶが、もう一段階上のひねりがあると一気に高得点圏内だった。",
+        "「{T}」の答えとして成立はしている。ただ、まだパンチ力が控えめだ。",
+        "手堅くまとめた印象。「{W}」ならもっと尖った使い方ができたはず。"
+      ],
+      // 8: 40〜44点
+      [
+        "なるほど、そういう切り口か。意味は通るが、まだ審査員を唸らせるほどではない。",
+        "「{W}」のニュアンスはお題に合っている。あとは爆発力がひと押し欲しい。",
+        "平均点一歩手前。状況描写としては自然だが、笑いとしてはもう一歩。"
+      ],
+      // 9: 45〜49点
+      [
+        "しっかり答えになっている。「{W}」の生活感・リアルさがじわじわ効いてくる。",
+        "「{T}」に対して「{W}」は十分アリ。堅実にポイントを稼ぐ堅実な一打。",
+        "文脈の噛み合いは良好。ここからさらに意外性が乗れば大化けするライン。"
+      ],
+      // 10: 50〜54点
+      [
+        "ちょうど及第点！「{W}」が持つ独特の空気感が、お題の場面にうまく馴染んでいる。",
+        "「{T}」の情景がスッと脳内再生された。安定感のある良い回答だ。",
+        "無理なく面白い。「{W}」を選んだセンスが素直に評価できる。"
+      ],
+      // 11: 55〜59点
+      [
+        "なかなか鋭い！一見ずれているようで「{W}」が妙にリアルに刺さってくる。",
+        "「{T}」に「{W}」を持ってくる発想が面白い。審査員席から小さく拍手が起きた。",
+        "言葉のハマり具合が良い。お題の空気が一気に変わる手応えがある。"
+      ],
+      // 12: 60〜64点
+      [
+        "好印象！「{W}」の持つキャラクター性が、お題の状況を見事に引き立てている。",
+        "これはうまい切り返し。「{T}」の答えとして納得感と面白さが両立している。",
+        "じわじわ来る良さがある。「{W}」という単語の選び方が的確だ。"
+      ],
+      // 13: 65〜69点
+      [
+        "かなり面白い！お題の盲点を「{W}」で的確に突いていてニヤリとさせられる。",
+        "「{T}」に対して「{W}」は絶妙な角度。一発で場面の絵が浮かぶ強さがある。",
+        "文脈の接続が鮮やか。「{W}」が持つ破壊力をしっかり引き出せている。"
+      ],
+      // 14: 70〜74点
+      [
+        "高評価！お題と「{W}」の化学反応が起きていて、思わず吹き出す説得力がある。",
+        "これは一本取られた。「{T}」の答えとして「{W}」が完璧に機能している。",
+        "センスが光る一撃。意外性と納得感のバランスが非常に高いレベルで噛み合った。"
+      ],
+      // 15: 75〜79点
+      [
+        "見事なヒット！「{W}」が放つ強烈な絵面が、お題の状況を最高に面白くしている。",
+        "「{T}」に「{W}」をぶつける度胸とセンスに拍手。文句なしの高得点ゾーン！",
+        "この組み合わせは強い！審査員全員が頷く切れ味鋭い回答だ。"
+      ],
+      // 16: 80〜84点
+      [
+        "大ヒット！「{W}」の一言で、お題の情景が最高にシュールでリアルな名場面に変わった。",
+        "素晴らしい発想力。「{T}」に対する「{W}」の意外性が抜群の切れ味を生んでいる。",
+        "文脈の妙が光る傑作回答！これは何度見ても笑える完成度だ。"
+      ],
+      // 17: 85〜89点
+      [
+        "圧巻の一撃！「{T}」の急所を「{W}」で完全に撃ち抜いた。まさに大喜利の醍醐味！",
+        "鳥肌モノのハマり方。「{W}」以外の答えが考えられないほどの説得力と破壊力だ。",
+        "審査員席が大爆笑！「{W}」のポテンシャルを120%引き出した会心のホームラン。"
+      ],
+      // 18: 90〜94点
+      [
+        "神がかり的な噛み合い！「{T}」×「{W}」のギャップと納得感が完璧な芸術点に達している。",
+        "文句なしの超絶回答！一瞬で空気を支配する「{W}」の破壊力に審査員も脱帽。",
+        "これぞ大喜利の極み。「{W}」が持つ言葉の刃が最高のかたちで炸裂した！"
+      ],
+      // 19: 95〜100点
+      [
+        "歴史に残る伝説の一撃！「{T}」に対して「{W}」は完全無欠のパーフェクト回答！",
+        "満点級の衝撃！文脈・意外性・破壊力のすべてが極限まで噛み合った奇跡のコンボ！",
+        "審査員総立ちのベストバウト！「{W}」という単語はこのお題のために生まれてきた！"
+      ]
+    ];
+
+    const FLAT_WORDS = Object.entries(WORD_BANK).flatMap(([category, words], catIdx) =>
+      words.map((word, wordIdx) => ({
+        category,
+        word,
+        globalId: catIdx * 50 + wordIdx
+      }))
     );
+
+    // 全30題 × 400語 ＝ 12,000通りを事前構築して評価保持
+    const PAIR_SCORE_MATRIX = buildAllPairScores();
+
+    function buildAllPairScores() {
+      const matrix = new Map();
+
+      // 単語ごとの「意味の通じやすさ（文脈汎用性）」と「意味タイプ」を判定
+      function getWordSemanticProfile(item) {
+        const w = item.word;
+        // 抽象概念・メタ・システム系は、お題によっては意味が通らず低得点になりやすい
+        const isAbstractOrMeta = /概念|真理|無重力|量子|次元|第四の壁|メタ発言|仕様です|ナレーション|エンドロール|存在意義|無の境地|思考停止|強制終了|再起動|初期化|バグ技|隠しコマンド|裏技|因果律|世界線/.test(w);
+        // 具体的なモノ・人・イベント・状態は状況説明として機能しやすい
+        const isConcreteNounOrEvent = item.word.length >= 4 || /申告|払い|残業|破産|滞納|バイト|預金|板|コタツ|犬|会|期限|電池|差し|回収|集まり|チャイム|線香|問題|ボス|痛|麺|腰|肩|明け|ドリンク|風呂|制限|酔い|検査|握力|臭|崩壊|発作|抜歯|検査|ドック|愛人|情報|横領|恋愛|企業|面接|MacBook|サロン|朝活|メール|会議|会見|決算|告発|退職|消し|替え|コンクール|裏|アルバム|前日|物|立ち|室|表|宿題|履き|ボタン|教室|テスト|集会|違反|夜|朝練|応援団|パン|飲み|答辞|ノート|相手|更生|証書|仮病|カンニング|先輩|面談|調査|打ち上げ|会長|委員|隅|鍵|買い食い|崩し|試合|メンバー|実習生|長話|同窓会|果実|右腕|者|奥義|魔導書|ラスボス|黒幕|聖剣|装備|トラック|能力|魔王軍|一行|魔法|石|不死鳥|結界|送還|装置|征服|喪失|裏切り者|竜|兵器|儀式|ポケット|樹|契約書|予言|棒|ツチノコ|モアイ像|液体|人間|王|物体|マイナスイオン|前科|手配|組織/.test(w);
+        return { isAbstractOrMeta, isConcreteNounOrEvent };
+      }
+
+      TOPICS.forEach((topic) => {
+        FLAT_WORDS.forEach((item) => {
+          const key = `${topic.id}_${item.globalId}`;
+          const isFit = topic.fits.includes(item.category);
+          const isSurprise = topic.surprise.includes(item.category);
+          const sem = getWordSemanticProfile(item);
+
+          // 決定論的ハッシュ（同じお題×単語なら常に同じ評価土台になる）
+          const hash = ((topic.id + 1) * 131 + (item.globalId + 7) * 53 + item.word.length * 17) % 100;
+
+          let score = 0;
+
+          if (isFit) {
+            // 文脈に素直にハマる組み合わせ（58〜88点中心）
+            score = 58 + (hash % 26);
+            if (sem.isConcreteNounOrEvent) score += 6;
+            if (sem.isAbstractOrMeta) score -= 18;
+          } else if (isSurprise) {
+            // 異ジャンルの意外性ギャップ組み合わせ：噛み合うと超高得点（75〜98点）、外すと低め
+            if (sem.isConcreteNounOrEvent && hash >= 22) {
+              score = 72 + (hash % 27); // 72〜98点（意外性が大爆発）
+            } else if (sem.isAbstractOrMeta) {
+              score = 12 + (hash % 22); // 12〜33点（意味不明で低評価）
+            } else {
+              score = 45 + (hash % 32); // 45〜76点
+            }
+          } else {
+            // 文脈もギャップも薄い組み合わせ：意味が通じにくいものは容赦なく低得点（4〜38点）
+            if (sem.isAbstractOrMeta) {
+              score = 4 + (hash % 18); // 4〜21点
+            } else if (sem.isConcreteNounOrEvent && hash >= 65) {
+              score = 52 + (hash % 24); // 52〜75点（偶然のシュールヒット）
+            } else {
+              score = 16 + (hash % 28); // 16〜43点
+            }
+          }
+
+          matrix.set(key, Math.max(0, Math.min(100, score)));
+        });
+      });
+
+      return matrix;
+    }
+
+    function getCommentBy5PointStep(rawScore, topicText, wordText) {
+      const clamped = Math.max(0, Math.min(100, Math.floor(rawScore)));
+      const bucket = Math.min(19, Math.floor(clamped / 5)); // 0〜19（5点刻み20段階）
+      const variants = COMMENTS_60[bucket];
+      const pickIdx = (clamped + wordText.length + topicText.length) % variants.length;
+      return variants[pickIdx]
+        .replace(/\{T\}/g, topicText)
+        .replace(/\{W\}/g, wordText);
+    }
 
     let game = {
       playerName: "名無しの挑戦者",
@@ -480,6 +695,8 @@
       round: 0,
       topics: [],
       totalScore: 0,
+      comboCount: 0,
+      maxCombo: 0,
       objectionUsed: false,
       lastRoundIndex: -1,
       history: [],
@@ -517,7 +734,7 @@
       const l = loadLearning();
       const sign = l.bias >= 0 ? "+" : "";
       document.getElementById("learning-summary").textContent =
-        `学習: 補正${sign}${l.bias}点 / 異議${l.count}回 / 個別${Object.keys(l.pairBoosts).length}件`;
+        `評価DB: 全12,000通り稼働中 ｜ 学習補正 ${sign}${l.bias}点 / 異議 ${l.count}回 / 個別 ${Object.keys(l.pairBoosts).length}件`;
     }
 
     function navigate(viewName) {
@@ -552,6 +769,8 @@
         round: 0,
         topics: [...TOPICS].sort(() => Math.random() - 0.5).slice(0, 5),
         totalScore: 0,
+        comboCount: 0,
+        maxCombo: 0,
         objectionUsed: false,
         lastRoundIndex: -1,
         history: [],
@@ -601,10 +820,10 @@
       deck.forEach((card) => { counts[card.category] = (counts[card.category] || 0) + 1; });
       const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
       const maxCount = top ? top[1] : 1;
-      if (maxCount >= 5) return { rank: "S", bonus: 80, label: `${top[0]}完全統一` };
-      if (maxCount === 4) return { rank: "A", bonus: 45, label: `${top[0]}4枚軸` };
-      if (maxCount === 3) return { rank: "B", bonus: 20, label: `${top[0]}3枚軸` };
-      return { rank: "C", bonus: 0, label: "カオス混成" };
+      if (maxCount >= 5) return { rank: "S", bonus: 80, label: `${top[0]}完全統一`, topCat: top[0] };
+      if (maxCount === 4) return { rank: "A", bonus: 45, label: `${top[0]}4枚軸`, topCat: top[0] };
+      if (maxCount === 3) return { rank: "B", bonus: 20, label: `${top[0]}3枚軸`, topCat: top[0] };
+      return { rank: "C", bonus: 0, label: "カオス混成", topCat: top ? top[0] : "" };
     }
 
     function pickDraftCard(item) {
@@ -621,40 +840,37 @@
       }
     }
 
-    function evaluateByPresetRule(topicObj, card, learning, isRejudge = false) {
-      const tagMatch = topicObj.tags.includes(card.category);
+    function evaluateFromMatrix(topicObj, card, learning, isRejudge = false) {
+      const matrixKey = `${topicObj.id}_${card.globalId}`;
+      const basePreset = PAIR_SCORE_MATRIX.get(matrixKey) ?? 40;
       const pairKey = `${topicObj.text}__${card.word}`;
       const pairBoost = Number(learning.pairBoosts?.[pairKey]) || 0;
+      const rejudgeShift = isRejudge ? 10 : 0;
 
-      let base = tagMatch ? 48 : 26;
-      base += Math.floor(Math.random() * 24);
-      if (card.word.length >= 6) base += 4;
-      if (card.category === "カオス・シュール" && !tagMatch) base += 5;
-      if (isRejudge) base += Math.floor(Math.random() * 25) - 6;
-
-      const raw = Math.max(0, Math.min(100, base + learning.bias + pairBoost));
-      let comment = raw >= 80
-        ? `鋭い。「${card.word}」が刺さっている（${raw}点）。`
-        : raw >= 55
-          ? `悪くないが、もう一歩突き抜けたい（${raw}点）。`
-          : `辛口判定：「${card.word}」では急所を捉えきれていない（${raw}点）。`;
-      if (isRejudge) comment = `【再審】${comment}`;
+      const raw = Math.max(0, Math.min(100, basePreset + learning.bias + pairBoost + rejudgeShift));
+      let comment = getCommentBy5PointStep(raw, topicObj.text, card.word);
+      if (isRejudge) {
+        comment = `【再審受理】${comment}`;
+      }
       return { raw, comment };
     }
 
     async function scoreAnswer(topicObj, card, isRejudge = false) {
       const learning = loadLearning();
       const apiKey = document.getElementById("input-api-key").value.trim();
-      if (!apiKey) return evaluateByPresetRule(topicObj, card, learning, isRejudge);
+
+      if (!apiKey) {
+        return evaluateFromMatrix(topicObj, card, learning, isRejudge);
+      }
 
       const pairKey = `${topicObj.text}__${card.word}`;
       const pairBoost = Number(learning.pairBoosts?.[pairKey]) || 0;
       const prompt = [
-        "あなたは辛口の大喜利審査員です。厳しめに0〜100点で採点し、JSONのみを返してください。",
+        "あなたは辛口と甘口のバランスが取れた大喜利審査員です。0〜100点で採点しJSONのみを返してください。",
         `お題: "${topicObj.text}"`,
-        `回答カード: "${card.word}"（カテゴリ: ${card.category}）`,
-        `学習補正: 全体${learning.bias}点 / この組み合わせ${pairBoost}点 / 再審: ${isRejudge ? "はい" : "いいえ"}`,
-        "出力形式: {\"raw\":数値,\"comment\":\"短い講評\"}"
+        `回答単語: "${card.word}"（カテゴリ: ${card.category}）`,
+        `基準: 文脈が通じ面白い・意外性がある場合は75〜98点、意味が通じない回答は5〜30点。学習補正: ${learning.bias + pairBoost}点`,
+        "出力形式: {\"raw\":数値}"
       ].join("\n");
 
       try {
@@ -672,10 +888,15 @@
         if (match) {
           const parsed = JSON.parse(match[0]);
           const raw = Math.max(0, Math.min(100, Number(parsed.raw)));
-          if (!Number.isNaN(raw)) return { raw, comment: String(parsed.comment || "審査完了。") };
+          if (!Number.isNaN(raw)) {
+            let comment = getCommentBy5PointStep(raw, topicObj.text, card.word);
+            if (isRejudge) comment = `【再審受理】${comment}`;
+            return { raw, comment };
+          }
         }
       } catch (_) {}
-      return evaluateByPresetRule(topicObj, card, learning, isRejudge);
+
+      return evaluateFromMatrix(topicObj, card, learning, isRejudge);
     }
 
     function renderBattle() {
@@ -685,6 +906,7 @@
 
       document.getElementById("battle-round-badge").textContent = `R${r + 1}/5 ×${mult.toFixed(1)}`;
       document.getElementById("battle-synergy-badge").textContent = `${game.synergy.rank} +${game.synergy.bonus}`;
+      document.getElementById("battle-combo-badge").textContent = `${game.comboCount}コンボ`;
       document.getElementById("battle-objection-badge").textContent = `異議${game.objectionUsed ? "済" : "1"}`;
       document.getElementById("battle-score-badge").textContent = `${game.totalScore.toFixed(1)} pt`;
       document.getElementById("battle-topic").textContent = topicObj.text;
@@ -704,6 +926,30 @@
       });
     }
 
+    function recalculateComboAndTotal() {
+      let runningCombo = 0;
+      let maxCombo = 0;
+      let sum = game.synergy.bonus;
+
+      game.history.forEach((h) => {
+        if (h.raw >= 75) {
+          runningCombo += 1;
+        } else {
+          runningCombo = 0;
+        }
+        if (runningCombo > maxCombo) maxCombo = runningCombo;
+        const cBonus = COMBO_BONUSES[Math.min(5, runningCombo)] || 0;
+        h.combo = runningCombo;
+        h.comboBonus = cBonus;
+        h.earned = Number((h.raw * h.mult + cBonus).toFixed(1));
+        sum += h.earned;
+      });
+
+      game.comboCount = runningCombo;
+      game.maxCombo = maxCombo;
+      game.totalScore = Number(sum.toFixed(1));
+    }
+
     async function submitCard(cardIndex) {
       const card = game.deck[cardIndex];
       if (!card || card.used) return;
@@ -714,22 +960,26 @@
       const mult = ROUND_MULTIPLIERS[r];
       const topicObj = game.topics[r];
       const judged = await scoreAnswer(topicObj, card, false);
-      const earned = Number((judged.raw * mult).toFixed(1));
 
-      game.totalScore = Number((game.totalScore + earned).toFixed(1));
       game.lastRoundIndex = r;
       game.history.push({
         round: r + 1,
         topic: topicObj.text,
         category: card.category,
         word: card.word,
+        globalId: card.globalId,
         raw: judged.raw,
         mult,
-        earned,
+        combo: 0,
+        comboBonus: 0,
+        earned: 0,
         comment: judged.comment
       });
 
+      recalculateComboAndTotal();
       updateJudgeView(game.history[r]);
+
+      document.getElementById("battle-combo-badge").textContent = `${game.comboCount}コンボ`;
       document.getElementById("battle-score-badge").textContent = `${game.totalScore.toFixed(1)} pt`;
       document.getElementById("btn-objection").disabled = game.objectionUsed;
       document.getElementById("btn-next-round").textContent = r < 4 ? "次のラウンドへ" : "最終結果を見る";
@@ -737,8 +987,20 @@
     }
 
     function updateJudgeView(entry) {
+      const comboBanner = document.getElementById("judge-combo-banner");
+      if (entry.combo >= 2 && entry.comboBonus > 0) {
+        comboBanner.textContent = `🔥 ${entry.combo}連続高評価コンボ発生！ ボーナス +${entry.comboBonus} pt`;
+        comboBanner.classList.remove("hidden");
+      } else if (entry.raw >= 75) {
+        comboBanner.textContent = `✨ 高評価ヒット！ 次も75点以上でコンボボーナス発生`;
+        comboBanner.classList.remove("hidden");
+      } else {
+        comboBanner.classList.add("hidden");
+      }
+
+      const bonusText = entry.comboBonus > 0 ? ` ＋ コンボ${entry.comboBonus}` : "";
       document.getElementById("judge-score-line").textContent =
-        `「${entry.word}」 → 素点 ${entry.raw} × ${entry.mult.toFixed(1)} ＝ +${entry.earned.toFixed(1)} pt`;
+        `「${entry.word}」 → 素点 ${entry.raw} × ${entry.mult.toFixed(1)}${bonusText} ＝ +${entry.earned.toFixed(1)} pt`;
       document.getElementById("judge-comment-line").textContent = entry.comment;
     }
 
@@ -750,27 +1012,23 @@
 
       const entry = game.history[game.lastRoundIndex];
       const topicObj = game.topics[game.lastRoundIndex];
-      const card = { word: entry.word, category: entry.category };
+      const card = { word: entry.word, category: entry.category, globalId: entry.globalId };
 
       const learning = loadLearning();
       const pairKey = `${topicObj.text}__${card.word}`;
-      learning.pairBoosts[pairKey] = Math.min(20, (Number(learning.pairBoosts[pairKey]) || 0) + 6);
+      learning.pairBoosts[pairKey] = Math.min(20, (Number(learning.pairBoosts[pairKey]) || 0) + 8);
       learning.bias = Math.min(15, learning.bias + 1);
       learning.count += 1;
       saveLearning(learning);
 
       const rejudged = await scoreAnswer(topicObj, card, true);
-      const newEarned = Number((rejudged.raw * entry.mult).toFixed(1));
-      const diff = Number((newEarned - entry.earned).toFixed(1));
-
-      game.totalScore = Number((game.totalScore + diff).toFixed(1));
       entry.raw = rejudged.raw;
-      entry.earned = newEarned;
       entry.comment = rejudged.comment;
 
+      recalculateComboAndTotal();
       updateJudgeView(entry);
-      const diffSign = diff >= 0 ? "+" : "";
-      document.getElementById("judge-score-line").textContent += `（差分 ${diffSign}${diff.toFixed(1)}）`;
+
+      document.getElementById("battle-combo-badge").textContent = `${game.comboCount}コンボ`;
       document.getElementById("battle-score-badge").textContent = `${game.totalScore.toFixed(1)} pt`;
     }
 
@@ -784,22 +1042,46 @@
       }
     }
 
+    function determinePlayerTitle() {
+      const score = game.totalScore;
+      const r5Raw = game.history[4]?.raw ?? 0;
+      const topCat = game.synergy.topCat;
+
+      if (score >= 620) return "伝説の大喜利覇王";
+      if (game.maxCombo >= 4) return "止まらない爆笑連撃王";
+      if (r5Raw >= 88 && score >= 480) return "土壇場の逆転魔術師";
+      if (game.synergy.rank === "S") return `${topCat}の完全体`;
+      if (game.objectionUsed && score >= 450) return "審査員を論破せし者";
+      if (topCat === "カオス・シュール") return "予測不能のカオス調教師";
+      if (topCat === "ネット・心理") return "冷笑の言語スナイパー";
+      if (topCat === "現実・お金") return "世知辛きリアリスト";
+      if (topCat === "ファンタジー・厨二病") return "封印されし言葉の勇者";
+      if (score >= 430) return "言葉の刃の達人";
+      if (score >= 320) return "気鋭のワード職人";
+      return "修行中の言葉旅人";
+    }
+
     function renderResult() {
+      const titleName = determinePlayerTitle();
+      game.earnedTitle = titleName;
+
+      document.getElementById("result-title-badge").textContent = `獲得称号：【${titleName}】`;
       document.getElementById("result-total").textContent =
         `${game.playerName}：${game.totalScore.toFixed(1)} pt`;
       document.getElementById("result-detail").textContent =
-        `シナジー ${game.synergy.rank} (+${game.synergy.bonus}) / 異議 ${game.objectionUsed ? "使用済" : "未使用"}`;
+        `シナジー ${game.synergy.rank} (+${game.synergy.bonus}) ｜ 最大${game.maxCombo}コンボ ｜ 異議 ${game.objectionUsed ? "使用済" : "未使用"}`;
 
       const tbody = document.getElementById("result-history-tbody");
       tbody.innerHTML = "";
       game.history.forEach((h) => {
         const tr = document.createElement("tr");
+        const comboMark = h.comboBonus > 0 ? ` (+${h.comboBonus})` : "";
         tr.innerHTML = `
           <td>R${h.round}</td>
           <td>${escapeHtml(h.topic)}</td>
           <td><strong>${escapeHtml(h.word)}</strong></td>
           <td>${h.raw}</td>
-          <td><strong>+${h.earned.toFixed(1)}</strong></td>
+          <td><strong>+${h.earned.toFixed(1)}</strong>${comboMark}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -824,6 +1106,7 @@
 
       const record = {
         name: game.playerName.slice(0, 16),
+        title: game.earnedTitle || "言葉の挑戦者",
         score: Number(game.totalScore.toFixed(1)),
         synergy: `${game.synergy.rank} (+${game.synergy.bonus})`,
         createdAt: new Date().toLocaleString("ja-JP", {
@@ -875,9 +1158,9 @@
       } else {
         if (entries.length === 0) {
           entries = [
-            { name: "冷笑マスター", score: 418.0, synergy: "S (+80)", createdAt: "12/14 19:10" },
-            { name: "確定申告の鬼", score: 364.5, synergy: "A (+45)", createdAt: "12/14 19:25" },
-            { name: "スタバの住人", score: 295.0, synergy: "B (+20)", createdAt: "12/14 19:40" }
+            { name: "冷笑マスター", title: "冷笑の言語スナイパー", score: 542.0, synergy: "S (+80)", createdAt: "12/14 21:10" },
+            { name: "確定申告の鬼", title: "土壇場の逆転魔術師", score: 486.5, synergy: "A (+45)", createdAt: "12/14 21:25" },
+            { name: "スタバの住人", title: "気鋭のワード職人", score: 398.0, synergy: "B (+20)", createdAt: "12/14 21:40" }
           ];
         }
         note.textContent = "※ 共有URL未設定のためローカル／初期データ表示中。";
@@ -887,9 +1170,10 @@
       tbody.innerHTML = "";
       entries.slice(0, 50).forEach((item, index) => {
         const tr = document.createElement("tr");
+        const titleTag = item.title ? `<div class="muted" style="font-size:0.72rem;">【${escapeHtml(item.title)}】</div>` : "";
         tr.innerHTML = `
           <td>${index + 1}</td>
-          <td>${escapeHtml(item.name || "名無し")}</td>
+          <td><strong>${escapeHtml(item.name || "名無し")}</strong>${titleTag}</td>
           <td><strong>${Number(item.score || 0).toFixed(1)}</strong></td>
           <td>${escapeHtml(item.synergy || "-")}</td>
           <td>${escapeHtml(item.createdAt || "-")}</td>
