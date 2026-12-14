@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>WORD DUEL — iPhoneスコアアタック</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #2c3b5c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-ink: #062538;
+      --amber: #f59e0b;
+      --amber-ink: #241500;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: radial-gradient(circle at top, #16223c 0%, var(--bg) 65%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 12px 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    h1 { font-size: 1.15rem; margin: 0 0 2px; }
+    h2 { font-size: 1.05rem; margin: 0 0 8px; }
+    h3 { font-size: 0.92rem; margin: 10px 0 6px; color: var(--muted); }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .between {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    button {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      min-height: 46px;
+      touch-action: manipulation;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.warn {
+      background: var(--amber);
+      color: var(--amber-ink);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .full-btn {
+      width: 100%;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      min-height: 44px;
+      width: 100%;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge.highlight {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .draft-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .hand-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .hand-grid > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .word-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      min-height: 54px;
+    }
+
+    button.word-tile:active:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+
+    .word-tile.used {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    .cat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .word-label {
+      font-size: 1rem;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .topic-panel {
+      background: #080d19;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .topic-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .judge-box {
+      background: #080d19;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th { color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="card between">
+      <div>
+        <h1>WORD DUEL</h1>
+        <div class="muted">400語・3択×5回ドラフト・共有ランキング</div>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="navigate('title')">ホーム</button>
+        <button class="secondary" onclick="navigate('ranking'); refreshRanking();">順位</button>
+      </div>
+    </header>
+
+    <section id="view-title" class="card">
+      <h2>スコアアタック開始</h2>
+      <p class="muted">3択を5回選んで5枚デッキを作り、全5ラウンドでお題に合うカードを出そう（R1〜2: ×1.0 / R3: ×1.2 / R4: ×1.5 / R5: ×2.0）。</p>
+
+      <div class="field-group">
+        <label for="input-name" class="muted">プレイヤー名（最大16文字）</label>
+        <input type="text" id="input-name" maxlength="16" placeholder="例: 言葉の剣士" />
+      </div>
+
+      <div class="field-group">
+        <label for="input-api-key" class="muted">Gemini APIキー（任意・未入力は事前ルール辛口判定）</label>
+        <input type="password" id="input-api-key" autocomplete="off" placeholder="AIza...（任意）" />
+      </div>
+
+      <div class="draft-stack">
+        <button class="full-btn" onclick="beginDraft()">ドラフト開始（5枚選ぶ）</button>
+        <div class="hand-grid">
+          <button class="secondary" onclick="navigate('ranking'); refreshRanking();">共有ランキング</button>
+          <button class="secondary" onclick="clearLearningData()">学習リセット</button>
+        </div>
+      </div>
+
+      <div id="learning-summary" class="muted"></div>
+    </section>
+
+    <section id="view-draft" class="card hidden">
+      <div class="between">
+        <h2 id="draft-round-title">ドラフト 1 / 5</h2>
+        <div class="row">
+          <span class="badge" id="draft-reroll-badge">リロール 3回</span>
+          <button class="warn" id="btn-reroll" onclick="handleReroll()">🔄 引き直す</button>
+        </div>
+      </div>
+      <div class="muted">同一カテゴリ統一でシナジー（S:+80 / A:+45 / B:+20）</div>
+
+      <div id="draft-options" class="draft-stack"></div>
+
+      <h3>デッキ（<span id="draft-deck-count">0</span> / 5枚）</h3>
+      <div id="draft-deck-list" class="hand-grid"></div>
+    </section>
+
+    <section id="view-battle" class="card hidden">
+      <div class="between">
+        <div class="row">
+          <span class="badge highlight" id="battle-round-badge">R1/5 ×1.0</span>
+          <span class="badge" id="battle-synergy-badge">C +0</span>
+          <span class="badge" id="battle-objection-badge">異議1</span>
+        </div>
+        <span class="badge highlight" id="battle-score-badge">0.0 pt</span>
+      </div>
+
+      <div class="topic-panel">
+        <div class="muted" style="font-size: 0.72rem;">お題</div>
+        <div class="topic-text" id="battle-topic"></div>
+      </div>
+
+      <div id="battle-hand-wrap">
+        <div class="muted" style="margin-bottom: 6px;">手札から1枚タップして提出：</div>
+        <div id="battle-hand" class="hand-grid"></div>
+      </div>
+
+      <div id="battle-judge-wrap" class="hidden">
+        <div class="judge-box">
+          <div id="judge-score-line" style="font-weight: 800; margin-bottom: 6px;"></div>
+          <p id="judge-comment-line" style="margin: 0 0 10px; font-size: 0.92rem;"></p>
+          <button class="danger full-btn" id="btn-objection" onclick="handleObjection()">😤 納得いかない！（再審・学習）</button>
+        </div>
+        <button class="full-btn" id="btn-next-round" onclick="advanceRound()">次のラウンドへ</button>
+      </div>
+    </section>
+
+    <section id="view-result" class="card hidden">
+      <h2>スコアアタック結果</h2>
+      <div id="result-total" style="font-size: 1.25rem; font-weight: 800; margin: 6px 0;"></div>
+      <div id="result-detail" class="muted" style="margin-bottom: 10px;"></div>
+
+      <h3>ラウンド履歴</h3>
+      <div class="table-wrap" style="margin-bottom: 12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>R</th>
+              <th>お題</th>
+              <th>カード</th>
+              <th>素点</th>
+              <th>獲得</th>
+            </tr>
+          </thead>
+          <tbody id="result-history-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="draft-stack">
+        <button class="full-btn" id="btn-submit-score" onclick="submitScore()">ランキングに掲載する</button>
+        <button class="secondary full-btn" onclick="beginDraft()">もう一度プレイ</button>
+      </div>
+      <div id="submit-feedback" class="muted" style="margin-top: 8px;"></div>
+    </section>
+
+    <section id="view-ranking" class="card hidden">
+      <div class="between">
+        <h2>共有ランキング</h2>
+        <button class="secondary" onclick="refreshRanking()">更新</button>
+      </div>
+      <p class="muted" id="ranking-status-note"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>順位</th>
+              <th>名前</th>
+              <th>スコア</th>
+              <th>シナジー</th>
+              <th>日時</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SHARED_RANKING_ENDPOINT = "";
+    const STORAGE_KEYS = {
+      learning: "word_duel_iphone_learning_v1",
+      localRanking: "word_duel_iphone_ranking_v1"
+    };
+    const ROUND_MULTIPLIERS = [1.0, 1.0, 1.2, 1.5, 2.0];
+
+    const WORD_BANK = {
+      "ネット・心理": [
+        "冷笑","論破","マウント","レスバ","正論","既読無視","黒歴史","承認欲求","エゴサ","ブロック",
+        "特定班","自意識過剰","塩対応","被害妄想","鍵垢","裏垢","炎上","匂わせ","デジタルタトゥー","同調圧力",
+        "逆張り","クソリプ","ミュート","推し活","陰キャ","陽キャ","メンヘラ","自己肯定感","論破王","ブロック解除",
+        "スクショ保存","自演バレ","アカウント削除","ネット弁慶","正論パンチ","ガチ恋勢","アンチコメント","開示請求","学級会","エアリプ",
+        "ネトスト","界隈の闇","尊厳破壊","自撮り加工","フォロバ目的","引用RT","炎上商法","身バレ","垢BAN","深夜のポエム"
+      ],
+      "現実・お金": [
+        "確定申告","不労所得","リボ払い","住民税","実家の太さ","年功序列","サービス残業","奨学金","インボイス","年末調整",
+        "サブスク解約忘れ","連帯保証人","自己破産","ふるさと納税","ポイント還元","手取り14万","家賃滞納","敷金礼金","ローン審査","老後2000万円",
+        "インフレ","円安","株主優待","副業禁止","有給消化","退職代行","残高不足","クーポン期限切れ","タンス預金","闇バイト",
+        "自己投資","全財産","破産宣告","養育費","慰謝料","初任給","ボーナス払い","仮想通貨の大暴落","FXで溶かす","パチンコの換金所",
+        "領収書の改ざん","経費精算","差し押さえ","ブラックリスト","親のすねかじり","遺産目当て","マルチ商法","情報商材","税務署の調査","現金一括"
+      ],
+      "日常・昭和の茶の間": [
+        "回覧板","コタツ","ちゃぶ台","サザエさん症候群","お中元","実家の犬","PTA","町内会","タッパー","布団叩き",
+        "押し入れ","賞味期限切れ","冷蔵庫の奥","リモコンの電池","醤油差し","麦茶のパック","お年玉の回収","親戚の集まり","母の勘","父の威厳",
+        "夕方のチャイム","チラシの裏","輪ゴムの塊","謎の鍵","蚊取り線香","扇風機の首振り","茶柱","近所の噂話","へそくり","親戚の叔父さん",
+        "実家のWi-Fi","謎の壺","遺産相続","嫁姑問題","町内のボス","お盆の渋滞","法事の正座","仏壇の線香","実家の学習机","古いアルバム",
+        "母親のヒステリー","父親の無言","冷めた味噌汁","謎の漬物","湯たんぽ","玄関の盛り塩","町内清掃","ゴミ出しルール","自治会長","親の過保護"
+      ],
+      "肉体・本能": [
+        "プロテイン","筋肉痛","二郎系","深夜のカップ麺","ぎっくり腰","四十肩","徹夜明け","エナジードリンク","サウナ","水風呂",
+        "糖質制限","腹八分目","寝違え","自律神経","免疫力","二日酔い","胃もたれ","こむら返り","チートデイ","背脂マシマシ",
+        "にんにく増し","空腹の限界","睡眠負債","偏頭痛","猫背","野性の本能","暴飲暴食","健康診断の再検査","ゴリラの握力","野生の目",
+        "体臭","加齢臭","腹筋崩壊","脳筋","満腹中枢の破壊","激辛チャレンジ","早食い競争","筋トレハイ","プロテインのシェイク音","痛風発作",
+        "尿管結石","親知らずの抜歯","花粉症の限界","くしゃみの爆音","寝言","金縛り","昼寝のつもりが夕方","胃カメラ","バリウム検査","人間ドック"
+      ],
+      "ビジネス・意識高い系": [
+        "コンプライアンス","エビデンス","アジェンダ","シナジー","コミット","Win-Win","ホウレンソウ","PDCA","KPI","ブランディング",
+        "イノベーション","リスクヘッジ","マインドセット","リソース","コンセンサス","ロジカルシンキング","ペルソナ","ブルーオーシャン","ガバナンス","ダイバーシティ",
+        "サステナブル","フィックス","リスケ","オンスケ","ケツカッチン","朝令暮改","スタートアップ","社長の愛人","機密情報","横領",
+        "社内恋愛","天下り","ブラック企業","圧迫面接","スタバでMacBook","意識高い系サロン","朝活","人脈アピール","名刺交換のマナー","お祈りメール",
+        "パワハラ会議","無限ミーティング","丸投げ","責任転嫁","謝罪会見","粉飾決算","内部告発","早期退職","窓際族","出世競争"
+      ],
+      "学校・青春": [
+        "黒板消し","席替え","合唱コンクール","赤点","体育館裏","卒業アルバム","文化祭の前日","忘れ物","廊下立ち","保健室",
+        "通知表","夏休みの宿題","上履き","第二ボタン","放課後の教室","黒板の相合傘","抜き打ちテスト","職員室","全校集会","校則違反",
+        "修学旅行の夜","恋バナ","部活の朝練","体育祭の応援団","給食の揚げパン","牛乳の早飲み","卒業式の答辞","黒歴史ノート","片思い","初恋の相手",
+        "ヤンキーの更生","卒業証書","仮病","カンニング","伝説の先輩","三者面談","進路希望調査","文化祭の打ち上げ","生徒会長","風紀委員",
+        "図書室の隅","屋上の鍵","帰り道の買い食い","制服の着崩し","部室のカビ臭さ","引退試合","補欠メンバー","教育実習生","校長先生の長話","卒業後の同窓会"
+      ],
+      "ファンタジー・厨二病": [
+        "禁断の果実","封印されし右腕","世界線","因果律","選ばれし者","最終奥義","魔導書","バーサーカー","ラスボス","黒幕",
+        "パラレルワールド","聖剣","呪いの装備","覚醒","暗黒物質","転生トラック","チート能力","魔王軍","勇者一行","禁忌の魔法",
+        "契約の代償","魂の共鳴","深淵","堕天使","異世界転移","賢者の石","竜の逆鱗","不死鳥","結界","強制送還",
+        "自爆装置","世界征服","闇落ち","記憶喪失","裏切り者","邪気眼","黒炎竜","神の裁き","錬金術","不老不死",
+        "魔王の娘","勇者の末裔","古代兵器","生贄の儀式","禁呪","異次元ポケット","タイムリープ","世界樹","魂の契約書","終末の予言"
+      ],
+      "カオス・シュール": [
+        "概念","宇宙の真理","無重力","ただの棒","光合成","量子力学","ツチノコ","モアイ像","反抗期","前世の記憶",
+        "野生の勘","次元上昇","謎の液体","透明人間","バグ","シュレディンガーの猫","タイムパラドックス","石油王","石油の採掘権","第四の壁",
+        "メタ発言","仕様です","伏線回収","ナレーション","エンドロール","未確認飛行物体","マイナスイオン","気合と根性","前科","国家機密",
+        "指名手配","時効成立","記憶の改ざん","大人の事情","予算の都合","謎の組織","宇宙人の仕業","平行世界の自分","地球防衛軍","秘密結社",
+        "大人の階段","存在意義","無の境地","思考停止","強制終了","再起動","初期化","バグ技","隠しコマンド","裏技"
+      ]
+    };
+
+    const TOPICS = [
+      { text: "最近母親が始めたものは？", tags: ["日常・昭和の茶の間", "ネット・心理", "カオス・シュール"] },
+      { text: "面接官が思わず採用を見送った、志望動機の決め手は？", tags: ["ビジネス・意識高い系", "現実・お金", "ネット・心理"] },
+      { text: "勇者が魔王城の扉を開けた瞬間に起きた異変とは？", tags: ["ファンタジー・厨二病", "カオス・シュール", "現実・お金"] },
+      { text: "会社の会議室が凍りついた、部長の一言は？", tags: ["ビジネス・意識高い系", "現実・お金"] },
+      { text: "夏休みの最終日、机の上に残されていた謎の物体は？", tags: ["学校・青春", "カオス・シュール", "肉体・本能"] },
+      { text: "AIが人類に反旗を翻した、最初の理由は？", tags: ["カオス・シュール", "ネット・心理", "ビジネス・意識高い系"] },
+      { text: "深夜2時のコンビニで目撃された、ありえない光景とは？", tags: ["肉体・本能", "カオス・シュール", "現実・お金"] },
+      { text: "引越し作業中に押し入れの奥から出てきたものは？", tags: ["日常・昭和の茶の間", "学校・青春", "ファンタジー・厨二病"] },
+      { text: "結婚式の新郎スピーチで会場がざわついた理由は？", tags: ["現実・お金", "ネット・心理", "日常・昭和の茶の間"] },
+      { text: "健康診断の結果を見て医者が二度見した数値・所見は？", tags: ["肉体・本能", "カオス・シュール"] },
+      { text: "クラスの席替えで一番くじ運が悪かった人が引いた席は？", tags: ["学校・青春", "ファンタジー・厨二病"] },
+      { text: "タイムマシンで10年後の自分に会いに行って言われた一言は？", tags: ["カオス・シュール", "現実・お金", "肉体・本能"] },
+      { text: "商店街の福引きで1等よりもざわついた景品とは？", tags: ["日常・昭和の茶の間", "現実・お金", "カオス・シュール"] },
+      { text: "ラスボスが第2形態に変身したとき、急に弱気になった理由は？", tags: ["ファンタジー・厨二病", "肉体・本能", "現実・お金"] },
+      { text: "SNSのプロフィール欄に書かれていたら少し警戒する一文は？", tags: ["ネット・心理", "ビジネス・意識高い系"] }
+    ];
+
+    const FLAT_WORDS = Object.entries(WORD_BANK).flatMap(([category, words]) =>
+      words.map((word) => ({ category, word }))
+    );
+
+    let game = {
+      playerName: "名無しの挑戦者",
+      draftStep: 0,
+      rerollsLeft: 3,
+      options: [],
+      deck: [],
+      synergy: { rank: "C", bonus: 0, label: "カオス混成" },
+      round: 0,
+      topics: [],
+      totalScore: 0,
+      objectionUsed: false,
+      lastRoundIndex: -1,
+      history: [],
+      submitted: false
+    };
+
+    function loadLearning() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.learning));
+        return {
+          bias: Number(raw?.bias) || 0,
+          count: Number(raw?.count) || 0,
+          pairBoosts: raw?.pairBoosts && typeof raw.pairBoosts === "object" ? raw.pairBoosts : {}
+        };
+      } catch {
+        return { bias: 0, count: 0, pairBoosts: {} };
+      }
+    }
+
+    function saveLearning(data) {
+      const clamped = {
+        bias: Math.max(-10, Math.min(15, Number(data.bias) || 0)),
+        count: Math.max(0, Number(data.count) || 0),
+        pairBoosts: data.pairBoosts || {}
+      };
+      localStorage.setItem(STORAGE_KEYS.learning, JSON.stringify(clamped));
+      renderLearningSummary();
+    }
+
+    function clearLearningData() {
+      saveLearning({ bias: 0, count: 0, pairBoosts: {} });
+    }
+
+    function renderLearningSummary() {
+      const l = loadLearning();
+      const sign = l.bias >= 0 ? "+" : "";
+      document.getElementById("learning-summary").textContent =
+        `学習: 補正${sign}${l.bias}点 / 異議${l.count}回 / 個別${Object.keys(l.pairBoosts).length}件`;
+    }
+
+    function navigate(viewName) {
+      ["title", "draft", "battle", "result", "ranking"].forEach((v) => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== viewName);
+      });
+    }
+
+    function drawRandomCards(count, excludeWords = new Set()) {
+      const pool = FLAT_WORDS.filter((w) => !excludeWords.has(w.word));
+      const copy = [...pool];
+      const result = [];
+      while (result.length < count && copy.length > 0) {
+        const idx = Math.floor(Math.random() * copy.length);
+        result.push(copy.splice(idx, 1)[0]);
+      }
+      return result;
+    }
+
+    function beginDraft() {
+      const rawName = document.getElementById("input-name").value.trim();
+      const cleanName = (rawName || "名無しの挑戦者").slice(0, 16);
+      document.getElementById("input-name").value = cleanName;
+
+      game = {
+        playerName: cleanName,
+        draftStep: 0,
+        rerollsLeft: 3,
+        options: drawRandomCards(3),
+        deck: [],
+        synergy: { rank: "C", bonus: 0, label: "カオス混成" },
+        round: 0,
+        topics: [...TOPICS].sort(() => Math.random() - 0.5).slice(0, 5),
+        totalScore: 0,
+        objectionUsed: false,
+        lastRoundIndex: -1,
+        history: [],
+        submitted: false
+      };
+
+      renderDraft();
+      navigate("draft");
+    }
+
+    function handleReroll() {
+      if (game.rerollsLeft <= 0 || game.draftStep >= 5) return;
+      const currentSet = new Set(game.options.map((o) => o.word));
+      game.rerollsLeft -= 1;
+      game.options = drawRandomCards(3, currentSet);
+      renderDraft();
+    }
+
+    function renderDraft() {
+      document.getElementById("draft-round-title").textContent = `ドラフト ${game.draftStep + 1} / 5`;
+      document.getElementById("draft-reroll-badge").textContent = `リロール ${game.rerollsLeft}回`;
+      document.getElementById("btn-reroll").disabled = game.rerollsLeft <= 0;
+      document.getElementById("draft-deck-count").textContent = String(game.deck.length);
+
+      const optionsEl = document.getElementById("draft-options");
+      optionsEl.innerHTML = "";
+      game.options.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "word-tile";
+        btn.innerHTML = `<span class="cat-label">${escapeHtml(item.category)}</span><span class="word-label">${escapeHtml(item.word)}</span>`;
+        btn.onclick = () => pickDraftCard(item);
+        optionsEl.appendChild(btn);
+      });
+
+      const deckEl = document.getElementById("draft-deck-list");
+      deckEl.innerHTML = "";
+      game.deck.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "word-tile";
+        div.innerHTML = `<span class="cat-label">${escapeHtml(item.category)}</span><span class="word-label">${escapeHtml(item.word)}</span>`;
+        deckEl.appendChild(div);
+      });
+    }
+
+    function computeSynergy(deck) {
+      const counts = {};
+      deck.forEach((card) => { counts[card.category] = (counts[card.category] || 0) + 1; });
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      const maxCount = top ? top[1] : 1;
+      if (maxCount >= 5) return { rank: "S", bonus: 80, label: `${top[0]}完全統一` };
+      if (maxCount === 4) return { rank: "A", bonus: 45, label: `${top[0]}4枚軸` };
+      if (maxCount === 3) return { rank: "B", bonus: 20, label: `${top[0]}3枚軸` };
+      return { rank: "C", bonus: 0, label: "カオス混成" };
+    }
+
+    function pickDraftCard(item) {
+      game.deck.push({ ...item, used: false });
+      game.draftStep += 1;
+      if (game.draftStep < 5) {
+        game.options = drawRandomCards(3);
+        renderDraft();
+      } else {
+        game.synergy = computeSynergy(game.deck);
+        game.totalScore = game.synergy.bonus;
+        renderBattle();
+        navigate("battle");
+      }
+    }
+
+    function evaluateByPresetRule(topicObj, card, learning, isRejudge = false) {
+      const tagMatch = topicObj.tags.includes(card.category);
+      const pairKey = `${topicObj.text}__${card.word}`;
+      const pairBoost = Number(learning.pairBoosts?.[pairKey]) || 0;
+
+      let base = tagMatch ? 48 : 26;
+      base += Math.floor(Math.random() * 24);
+      if (card.word.length >= 6) base += 4;
+      if (card.category === "カオス・シュール" && !tagMatch) base += 5;
+      if (isRejudge) base += Math.floor(Math.random() * 25) - 6;
+
+      const raw = Math.max(0, Math.min(100, base + learning.bias + pairBoost));
+      let comment = raw >= 80
+        ? `鋭い。「${card.word}」が刺さっている（${raw}点）。`
+        : raw >= 55
+          ? `悪くないが、もう一歩突き抜けたい（${raw}点）。`
+          : `辛口判定：「${card.word}」では急所を捉えきれていない（${raw}点）。`;
+      if (isRejudge) comment = `【再審】${comment}`;
+      return { raw, comment };
+    }
+
+    async function scoreAnswer(topicObj, card, isRejudge = false) {
+      const learning = loadLearning();
+      const apiKey = document.getElementById("input-api-key").value.trim();
+      if (!apiKey) return evaluateByPresetRule(topicObj, card, learning, isRejudge);
+
+      const pairKey = `${topicObj.text}__${card.word}`;
+      const pairBoost = Number(learning.pairBoosts?.[pairKey]) || 0;
+      const prompt = [
+        "あなたは辛口の大喜利審査員です。厳しめに0〜100点で採点し、JSONのみを返してください。",
+        `お題: "${topicObj.text}"`,
+        `回答カード: "${card.word}"（カテゴリ: ${card.category}）`,
+        `学習補正: 全体${learning.bias}点 / この組み合わせ${pairBoost}点 / 再審: ${isRejudge ? "はい" : "いいえ"}`,
+        "出力形式: {\"raw\":数値,\"comment\":\"短い講評\"}"
+      ].join("\n");
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) {
+          const parsed = JSON.parse(match[0]);
+          const raw = Math.max(0, Math.min(100, Number(parsed.raw)));
+          if (!Number.isNaN(raw)) return { raw, comment: String(parsed.comment || "審査完了。") };
+        }
+      } catch (_) {}
+      return evaluateByPresetRule(topicObj, card, learning, isRejudge);
+    }
+
+    function renderBattle() {
+      const r = game.round;
+      const mult = ROUND_MULTIPLIERS[r];
+      const topicObj = game.topics[r];
+
+      document.getElementById("battle-round-badge").textContent = `R${r + 1}/5 ×${mult.toFixed(1)}`;
+      document.getElementById("battle-synergy-badge").textContent = `${game.synergy.rank} +${game.synergy.bonus}`;
+      document.getElementById("battle-objection-badge").textContent = `異議${game.objectionUsed ? "済" : "1"}`;
+      document.getElementById("battle-score-badge").textContent = `${game.totalScore.toFixed(1)} pt`;
+      document.getElementById("battle-topic").textContent = topicObj.text;
+
+      document.getElementById("battle-hand-wrap").classList.remove("hidden");
+      document.getElementById("battle-judge-wrap").classList.add("hidden");
+
+      const handEl = document.getElementById("battle-hand");
+      handEl.innerHTML = "";
+      game.deck.forEach((card, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `word-tile${card.used ? " used" : ""}`;
+        btn.disabled = card.used;
+        btn.innerHTML = `<span class="cat-label">${escapeHtml(card.category)}</span><span class="word-label">${escapeHtml(card.word)}</span>`;
+        btn.onclick = () => submitCard(idx);
+        handEl.appendChild(btn);
+      });
+    }
+
+    async function submitCard(cardIndex) {
+      const card = game.deck[cardIndex];
+      if (!card || card.used) return;
+      card.used = true;
+      document.getElementById("battle-hand-wrap").classList.add("hidden");
+
+      const r = game.round;
+      const mult = ROUND_MULTIPLIERS[r];
+      const topicObj = game.topics[r];
+      const judged = await scoreAnswer(topicObj, card, false);
+      const earned = Number((judged.raw * mult).toFixed(1));
+
+      game.totalScore = Number((game.totalScore + earned).toFixed(1));
+      game.lastRoundIndex = r;
+      game.history.push({
+        round: r + 1,
+        topic: topicObj.text,
+        category: card.category,
+        word: card.word,
+        raw: judged.raw,
+        mult,
+        earned,
+        comment: judged.comment
+      });
+
+      updateJudgeView(game.history[r]);
+      document.getElementById("battle-score-badge").textContent = `${game.totalScore.toFixed(1)} pt`;
+      document.getElementById("btn-objection").disabled = game.objectionUsed;
+      document.getElementById("btn-next-round").textContent = r < 4 ? "次のラウンドへ" : "最終結果を見る";
+      document.getElementById("battle-judge-wrap").classList.remove("hidden");
+    }
+
+    function updateJudgeView(entry) {
+      document.getElementById("judge-score-line").textContent =
+        `「${entry.word}」 → 素点 ${entry.raw} × ${entry.mult.toFixed(1)} ＝ +${entry.earned.toFixed(1)} pt`;
+      document.getElementById("judge-comment-line").textContent = entry.comment;
+    }
+
+    async function handleObjection() {
+      if (game.objectionUsed || game.lastRoundIndex < 0) return;
+      game.objectionUsed = true;
+      document.getElementById("btn-objection").disabled = true;
+      document.getElementById("battle-objection-badge").textContent = "異議済";
+
+      const entry = game.history[game.lastRoundIndex];
+      const topicObj = game.topics[game.lastRoundIndex];
+      const card = { word: entry.word, category: entry.category };
+
+      const learning = loadLearning();
+      const pairKey = `${topicObj.text}__${card.word}`;
+      learning.pairBoosts[pairKey] = Math.min(20, (Number(learning.pairBoosts[pairKey]) || 0) + 6);
+      learning.bias = Math.min(15, learning.bias + 1);
+      learning.count += 1;
+      saveLearning(learning);
+
+      const rejudged = await scoreAnswer(topicObj, card, true);
+      const newEarned = Number((rejudged.raw * entry.mult).toFixed(1));
+      const diff = Number((newEarned - entry.earned).toFixed(1));
+
+      game.totalScore = Number((game.totalScore + diff).toFixed(1));
+      entry.raw = rejudged.raw;
+      entry.earned = newEarned;
+      entry.comment = rejudged.comment;
+
+      updateJudgeView(entry);
+      const diffSign = diff >= 0 ? "+" : "";
+      document.getElementById("judge-score-line").textContent += `（差分 ${diffSign}${diff.toFixed(1)}）`;
+      document.getElementById("battle-score-badge").textContent = `${game.totalScore.toFixed(1)} pt`;
+    }
+
+    function advanceRound() {
+      if (game.round < 4) {
+        game.round += 1;
+        renderBattle();
+      } else {
+        renderResult();
+        navigate("result");
+      }
+    }
+
+    function renderResult() {
+      document.getElementById("result-total").textContent =
+        `${game.playerName}：${game.totalScore.toFixed(1)} pt`;
+      document.getElementById("result-detail").textContent =
+        `シナジー ${game.synergy.rank} (+${game.synergy.bonus}) / 異議 ${game.objectionUsed ? "使用済" : "未使用"}`;
+
+      const tbody = document.getElementById("result-history-tbody");
+      tbody.innerHTML = "";
+      game.history.forEach((h) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>R${h.round}</td>
+          <td>${escapeHtml(h.topic)}</td>
+          <td><strong>${escapeHtml(h.word)}</strong></td>
+          <td>${h.raw}</td>
+          <td><strong>+${h.earned.toFixed(1)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("btn-submit-score").disabled = game.submitted;
+      document.getElementById("submit-feedback").textContent = "";
+    }
+
+    function readLocalRanking() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.localRanking));
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function submitScore() {
+      if (game.submitted) return;
+      game.submitted = true;
+      document.getElementById("btn-submit-score").disabled = true;
+
+      const record = {
+        name: game.playerName.slice(0, 16),
+        score: Number(game.totalScore.toFixed(1)),
+        synergy: `${game.synergy.rank} (+${game.synergy.bonus})`,
+        createdAt: new Date().toLocaleString("ja-JP", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      };
+
+      const localList = readLocalRanking();
+      localList.push(record);
+      localStorage.setItem(STORAGE_KEYS.localRanking, JSON.stringify(localList));
+
+      if (SHARED_RANKING_ENDPOINT) {
+        try {
+          await fetch(SHARED_RANKING_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record)
+          });
+          document.getElementById("submit-feedback").textContent = "共有ランキングに掲載しました！";
+        } catch (_) {
+          document.getElementById("submit-feedback").textContent = "送信失敗のため端末内ランキングに保存しました。";
+        }
+      } else {
+        document.getElementById("submit-feedback").textContent = "ランキングに記録しました。";
+      }
+
+      navigate("ranking");
+      refreshRanking();
+    }
+
+    async function refreshRanking() {
+      const tbody = document.getElementById("ranking-tbody");
+      const note = document.getElementById("ranking-status-note");
+      let entries = readLocalRanking();
+
+      if (SHARED_RANKING_ENDPOINT) {
+        note.textContent = "共有サーバーから取得中...";
+        try {
+          const res = await fetch(SHARED_RANKING_ENDPOINT);
+          const data = await res.json();
+          if (Array.isArray(data)) entries = data;
+          note.textContent = "全プレイヤー共通ランキングを表示中。";
+        } catch (_) {
+          note.textContent = "取得失敗のため端末内ランキングを表示中。";
+        }
+      } else {
+        if (entries.length === 0) {
+          entries = [
+            { name: "冷笑マスター", score: 418.0, synergy: "S (+80)", createdAt: "12/14 19:10" },
+            { name: "確定申告の鬼", score: 364.5, synergy: "A (+45)", createdAt: "12/14 19:25" },
+            { name: "スタバの住人", score: 295.0, synergy: "B (+20)", createdAt: "12/14 19:40" }
+          ];
+        }
+        note.textContent = "※ 共有URL未設定のためローカル／初期データ表示中。";
+      }
+
+      entries.sort((a, b) => Number(b.score) - Number(a.score));
+      tbody.innerHTML = "";
+      entries.slice(0, 50).forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${escapeHtml(item.name || "名無し")}</td>
+          <td><strong>${Number(item.score || 0).toFixed(1)}</strong></td>
+          <td>${escapeHtml(item.synergy || "-")}</td>
+          <td>${escapeHtml(item.createdAt || "-")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    renderLearningSummary();
+  </script>
+</body>
+</html>
